@@ -22,3 +22,10 @@ jobs:
           COVERAGE: true
           RAILS_ENV: test
         run: docker compose --file docker-compose.ci.yml run --rm ci
+      - name: Send coverage to Coveralls
+        uses: coverallsapp/github-action@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          file: coverage/lcov.info
+          format: lcov
+          fail-on-error: false

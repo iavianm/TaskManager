@@ -1,5 +1,7 @@
 # TaskManager
 
+[![CI](https://github.com/iavianm/TaskManager/actions/workflows/main.yml/badge.svg?branch=develop)](https://github.com/iavianm/TaskManager/actions/workflows/main.yml) [![Coverage Status](https://coveralls.io/repos/github/iavianm/TaskManager/badge.svg?branch=develop)](https://coveralls.io/github/iavianm/TaskManager?branch=develop)
+
 A kanban board for a development team, built with Ruby on Rails and React.
 
 Tasks move across the board from *new* to *released*. Each task has an author, an assignee, a due date and an optional picture, and the author gets an email when the task is created, changed or deleted.
