@@ -1,6 +1,9 @@
 Rails.application.routes.draw do
   mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
-  mount Sidekiq::Web => '/admin/sidekiq'
+
+  constraints ->(request) { Admin.exists?(id: request.session[:user_id]) } do
+    mount Sidekiq::Web => '/admin/sidekiq'
+  end
 
   root :to => "web/boards#show"
 

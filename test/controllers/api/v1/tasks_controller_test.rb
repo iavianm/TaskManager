@@ -3,12 +3,14 @@ require 'test_helper'
 class Api::V1::TasksControllerTest < ActionController::TestCase
   test 'should get show' do
     author = create(:user)
+    sign_in(author)
     task = create(:task, author: author)
     get :show, params: { id: task.id, format: :json }
     assert_response :success
   end
 
   test 'should get index' do
+    sign_in(create(:user))
     get :index, params: { format: :json }
     assert_response :success
   end
@@ -65,6 +67,7 @@ class Api::V1::TasksControllerTest < ActionController::TestCase
 
   test 'should put attach_image' do
     author = create(:user)
+    sign_in(author)
     task = create(:task, author: author)
 
     image = file_fixture('image.jpg')
@@ -85,6 +88,7 @@ class Api::V1::TasksControllerTest < ActionController::TestCase
 
   test 'should put remove_image' do
     author = create(:user)
+    sign_in(author)
     task = create(:task, author: author)
 
     image = file_fixture('image.jpg')
@@ -97,5 +101,29 @@ class Api::V1::TasksControllerTest < ActionController::TestCase
 
     task.reload
     refute task.image.attached?
+  end
+
+  test 'should reject requests without sign in' do
+    task = create(:task)
+
+    get :index, params: { format: :json }
+    assert_response :unauthorized
+
+    get :show, params: { id: task.id, format: :json }
+    assert_response :unauthorized
+
+    post :create, params: { task: attributes_for(:task), format: :json }
+    assert_response :unauthorized
+
+    patch :update, params: { id: task.id, task: { name: 'changed' }, format: :json }
+    assert_response :unauthorized
+
+    put :remove_image, params: { id: task.id, format: :json }
+    assert_response :unauthorized
+
+    delete :destroy, params: { id: task.id, format: :json }
+    assert_response :unauthorized
+
+    assert_equal task.name, task.reload.name
   end
 end

@@ -23,6 +23,11 @@ axios.defaults.headers.post = headers();
 axios.defaults.headers.put = headers();
 axios.defaults.headers.delete = headers();
 axios.interceptors.response.use(null, (error) => {
+  if (error.response.status === 401) {
+    window.location.assign('/session/new');
+    return Promise.reject(error);
+  }
+
   if (error.response.status === 422) {
     const {
       response: { data: errors },
