@@ -1,19 +1,20 @@
-version: '2'
-
 services:
   db:
-    image: postgres:10.3-alpine
+    image: postgres:11.4
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
   ci:
     build: .
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     environment:
       - CI
       - COVERAGE
       - RAILS_ENV
-      - COVERALLS_REPO_TOKEN
       - DATABASE_HOST=db
       - DATABASE_USERNAME=postgres
-    volumes:
-      - .:/task_manager
-    command: sh -c "bundle exec rails webpacker:install && bundle exec rails db:create db:migrate && bundle exec rake test"
+    command: sh -c "bundle exec rails db:create db:schema:load && bundle exec rails test"
